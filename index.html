@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Scheduler Pro</title>
+    <meta name="description" content="Decision Matrix & Pareto Analysis για Βελτίωση Παραγωγικότητας">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #2c5aa0;
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        
+        .stat-progress .stat-number { color: #3b82f6; }
+        .stat-a .stat-number { color: #ef4444; }
+        .stat-b .stat-number { color: #f59e0b; }
+        .stat-c .stat-number { color: #10b981; }
+        
+        .stat-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+        
+        .stat-card small {
+            color: #6b7280;
+            font-size: 0.85em;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .section h3 {
+            color: #374151;
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.95em;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            margin-bottom: 10px;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+        
+        .task-item {
+            background: white;
+            border: 2px solid #f1f5f9;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            border-color: #e2e8f0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: #111827;
+            flex: 1;
+            font-size: 1.05em;
+        }
+        
+        .task-score {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .task-category {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .category-A {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .category-B {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        
+        .category-C {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .task-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            font-size: 13px;
+            color: #6b7280;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+        
+        .task-actions {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-status {
+            background: #f3f4f6;
+            color: #374151;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .status-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        
+        .status-completed {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            font-size: 14px;
+            background: #fafafa;
+        }
+        
+        .filter-select {
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            background: white;
+            font-size: 14px;
+        }
+        
+        .loading, .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+        
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Task Scheduler Pro</h1>
+            <p>Decision Matrix & Pareto Analysis για Βελτίωση Παραγωγικότητας</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card stat-progress">
+                <div class="stat-number" id="progressPercentage">0%</div>
+                <h3>Πρόοδος</h3>
+                <small id="progressDetails">0/0 εργασίες</small>
+            </div>
+            <div class="stat-card stat-a">
+                <div class="stat-number" id="categoryA">0</div>
+                <h3>Κατηγορία A</h3>
+                <small>Υψηλή Προτεραιότητα</small>
+            </div>
+            <div class="stat-card stat-b">
+                <div class="stat-number" id="categoryB">0</div>
+                <h3>Κατηγορία B</h3>
+                <small>Μέτρια Προτεραιότητα</small>
+            </div>
+            <div class="stat-card stat-c">
+                <div class="stat-number" id="categoryC">0</div>
+                <h3>Κατηγορία C</h3>
+                <small>Χαμηλή Προτεραιότητα</small>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="section">
+                <h3>⚙️ Προσθήκη & Ρυθμίσεις</h3>
+                
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label>📝 Όνομα Εργασίας:</label>
+                        <input type="text" id="taskName" placeholder="π.χ. Ετοιμασία παρουσίασης Q1" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>⚡ Επείγον (1-10):</label>
+                            <input type="number" id="taskUrgent" value="5" min="1" max="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label>⭐ Σημασία (1-10):</label>
+                            <input type="number" id="taskImportance" value="5" min="1" max="10" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🎯 Αντίκτυπος (1-10):</label>
+                            <input type="number" id="taskImpact" value="5" min="1" max="10" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🧩 Πολυπλοκότητα (1-10):</label>
+                            <input type="number" id="taskComplexity" value="5" min="1" max="10" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>⏱️ Διάρκεια (ώρες):</label>
+                            <input type="number" id="taskDuration" value="1" min="0.5" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🏷️ Tags:</label>
+                            <input type="text" id="taskTags" placeholder="π.χ. παρουσίαση, Q1">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 15px;">
+                        ✅ Προσθήκη Εργασίας
+                    </button>
+                </form>
+
+                <hr style="margin: 25px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+                <button onclick="exportToCSV()" class="btn btn-success" style="width: 100%;">
+                    📊 Εξαγωγή CSV
+                </button>
+                <button onclick="clearAllTasks()" class="btn btn-danger" style="width: 100%;">
+                    🗑️ Καθαρισμός Όλων
+                </button>
+            </div>
+
+            <div class="section">
+                <h3>📋 Λίστα Εργασιών</h3>
+                
+                <div class="controls">
+                    <input type="text" class="search-input" id="searchBox" placeholder="🔍 Αναζήτηση εργασιών...">
+                    <select class="filter-select" id="categoryFilter">
+                        <option value="all">Όλες οι κατηγορίες</option>
+                        <option value="A">Κατηγορία A</option>
+                        <option value="B">Κατηγορία B</option>
+                        <option value="C">Κατηγορία C</option>
+                    </select>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">Όλες οι καταστάσεις</option>
+                        <option value="Εκκρεμεί">Εκκρεμεί</option>
+                        <option value="Σε εξέλιξη">Σε εξέλιξη</option>
+                        <option value="Ολοκληρώθηκε">Ολοκληρώθηκε</option>
+                    </select>
+                </div>
+
+                <div id="tasksContainer">
+                    <div class="loading">Φόρτωση εργασιών...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Task Scheduler Pro - Simplified & Fixed Version
+        console.log('🎯 Task Scheduler Pro - Starting...');
+
+        let tasks = [
+            {
+                id: 1,
+                name: "Ετοιμασία παρουσίασης Q1",
+                urgent: 9,
+                importance: 10,
+                duration: 4,
+                impact: 9,
+                complexity: 6,
+                status: "Εκκρεμεί",
+                tags: ["παρουσίαση", "Q1"]
+            },
+            {
+                id: 2,
+                name: "Email σε πελάτη X για προσφορά",
+                urgent: 8,
+                importance: 7,
+                duration: 0.5,
+                impact: 6,
+                complexity: 2,
+                status: "Εκκρεμεί",
+                tags: ["email", "πελάτης"]
+            },
+            {
+                id: 3,
+                name: "Ενημέρωση CRM συστήματος",
+                urgent: 4,
+                importance: 6,
+                duration: 2,
+                impact: 5,
+                complexity: 3,
+                status: "Σε εξέλιξη",
+                tags: ["CRM", "δεδομένα"]
+            }
+        ];
+
+        const weights = {
+            urgent: 30,
+            importance: 35,
+            impact: 25,
+            complexity: -10
+        };
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('taskSchedulerTasks');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        tasks = parsed;
+                    }
+                }
+            } catch (e) {
+                console.log('No saved data or error loading');
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('taskSchedulerTasks', JSON.stringify(tasks));
+            } catch (e) {
+                console.log('Error saving data');
+            }
+        }
+
+        function calculateScore(task) {
+            const score = (
+                (task.urgent * weights.urgent + 
+                 task.importance * weights.importance + 
+                 task.impact * weights.impact + 
+                 task.complexity * weights.complexity) / 100
+            );
+            return Math.max(0, score).toFixed(1);
+        }
+
+        function getCategory(score) {
+            if (score >= 7) return 'A';
+            if (score >= 4) return 'B';
+            return 'C';
+        }
+
+        function updateStats() {
+            const categoryStats = { A: 0, B: 0, C: 0 };
+            
+            tasks.forEach(task => {
+                const score = parseFloat(calculateScore(task));
+                const category = getCategory(score);
+                categoryStats[category]++;
+            });
+
+            const completedTasks = tasks.filter(task => task.status === 'Ολοκληρώθηκε').length;
+            const totalTasks = tasks.length;
+            const progressPercentage = totalTasks > 0 ? (completedTasks / totalTasks * 100).toFixed(1) : 0;
+
+            document.getElementById('progressPercentage').textContent = progressPercentage + '%';
+            document.getElementById('progressDetails').textContent = completedTasks + '/' + totalTasks + ' εργασίες';
+            document.getElementById('categoryA').textContent = categoryStats.A;
+            document.getElementById('categoryB').textContent = categoryStats.B;
+            document.getElementById('categoryC').textContent = categoryStats.C;
+        }
+
+        function getFilteredTasks() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            return tasks.filter(task => {
+                const score = parseFloat(calculateScore(task));
+                const category = getCategory(score);
+                
+                const matchesSearch = task.name.toLowerCase().includes(searchTerm) ||
+                                    task.tags.some(tag => tag.toLowerCase().includes(searchTerm));
+                const matchesCategory = categoryFilter === 'all' || category === categoryFilter;
+                const matchesStatus = statusFilter === 'all' || task.status === statusFilter;
+                
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+        }
+
+        function sortTasksByScore(tasksToSort) {
+            return tasksToSort.slice().sort((a, b) => {
+                const scoreA = parseFloat(calculateScore(a));
+                const scoreB = parseFloat(calculateScore(b));
+                return scoreB - scoreA;
+            });
+        }
+
+        function renderTasks() {
+            const filteredTasks = getFilteredTasks();
+            const sortedTasks = sortTasksByScore(filteredTasks);
+            const container = document.getElementById('tasksContainer');
+
+            if (sortedTasks.length === 0) {
+                container.innerHTML = '<div class="empty-state">Δεν βρέθηκαν εργασίες.</div>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < sortedTasks.length; i++) {
+                const task = sortedTasks[i];
+                const score = calculateScore(task);
+                const category = getCategory(score);
+                
+                html += '<div class="task-item">';
+                html += '<div class="task-header">';
+                html += '<div class="task-title">#' + (i + 1) + ' ' + task.name + '</div>';
+                html += '<div class="task-score">' + score + '</div>';
+                html += '<div class="task-category category-' + category + '">' + category + '</div>';
+                html += '</div>';
+                
+                html += '<div class="task-details">';
+                html += '<div>⚡ Επείγον: ' + task.urgent + '/10</div>';
+                html += '<div>⭐ Σημασία: ' + task.importance + '/10</div>';
+                html += '<div>🎯 Αντίκτυπος: ' + task.impact + '/10</div>';
+                html += '<div>🧩 Πολυπλοκότητα: ' + task.complexity + '/10</div>';
+                html += '<div>⏱️ Διάρκεια: ' + task.duration + 'h</div>';
+                html += '<div>🏷️ ' + task.tags.join(', ') + '</div>';
+                html += '</div>';
+                
+                html += '<div class="task-actions">';
+                html += '<button class="task-status ' + getStatusClass(task.status) + '" onclick="toggleTaskStatus(' + task.id + ')">';
+                html += task.status;
+                html += '</button>';
+                html += '<button class="btn btn-danger" onclick="deleteTask(' + task.id + ')">🗑️ Διαγραφή</button>';
+                html += '</div>';
+                html += '</div>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function getStatusClass(status) {
+            if (status === 'Σε εξέλιξη') return 'status-progress';
+            if (status === 'Ολοκληρώθηκε') return 'status-completed';
+            return '';
+        }
+
+        function addTask(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('taskName').value.trim();
+            if (!name) {
+                alert('Παρακαλώ εισάγετε όνομα εργασίας!');
+                return;
+            }
+
+            const newTask = {
+                id: Date.now(),
+                name: name,
+                urgent: parseInt(document.getElementById('taskUrgent').value) || 5,
+                importance: parseInt(document.getElementById('taskImportance').value) || 5,
+                impact: parseInt(document.getElementById('taskImpact').value) || 5,
+                complexity: parseInt(document.getElementById('taskComplexity').value) || 5,
+                duration: parseFloat(document.getElementById('taskDuration').value) || 1,
+                status: 'Εκκρεμεί',
+                tags: document.getElementById('taskTags').value.split(',').map(function(tag) {
+                    return tag.trim();
+                }).filter(function(tag) {
+                    return tag.length > 0;
+                })
+            };
+
+            tasks.push(newTask);
+            saveData();
+            renderTasks();
+            updateStats();
+            
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskUrgent').value = 5;
+            document.getElementById('taskImportance').value = 5;
+            document.getElementById('taskImpact').value = 5;
+            document.getElementById('taskComplexity').value = 5;
+            document.getElementById('taskDuration').value = 1;
+            
+            alert('Η εργασία προστέθηκε επιτυχώς!');
+        }
+
+        function toggleTaskStatus(taskId) {
+            const task = tasks.find(function(t) { return t.id === taskId; });
+            if (!task) return;
+
+            const statusOrder = ['Εκκρεμεί', 'Σε εξέλιξη', 'Ολοκληρώθηκε'];
+            const currentIndex = statusOrder.indexOf(task.status);
+            const nextIndex = (currentIndex + 1) % statusOrder.length;
+            
+            task.status = statusOrder[nextIndex];
+            
+            saveData();
+            renderTasks();
+            updateStats();
+        }
+
+        function deleteTask(taskId) {
+            const task = tasks.find(function(t) { return t.id === taskId; });
+            if (!task) return;
+            
+            if (confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε την εργασία: "' + task.name + '"')) {
+                tasks = tasks.filter(function(t) { return t.id !== taskId; });
+                saveData();
+                renderTasks();
+                updateStats();
+                alert('Η εργασία διαγράφηκε επιτυχώς!');
+            }
+        }
+
+        function clearAllTasks() {
+            if (tasks.length === 0) {
+                alert('Δεν υπάρχουν εργασίες για διαγραφή.');
+                return;
+            }
+            
+            if (confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε ΌΛΕΣ τις ' + tasks.length + ' εργασίες;')) {
+                tasks = [];
+                saveData();
+                renderTasks();
+                updateStats();
+                alert('Όλες οι εργασίες διαγράφηκαν!');
+            }
+        }
+
+        function exportToCSV() {
+            try {
+                const sortedTasks = sortTasksByScore(tasks);
+                let csv = 'Εργασία,Επείγον,Σημασία,Διάρκεια,Αντίκτυπος,Πολυπλοκότητα,Σκορ,Κατηγορία,Κατάσταση,Tags\n';
+                
+                for (let i = 0; i < sortedTasks.length; i++) {
+                    const task = sortedTasks[i];
+                    const score = calculateScore(task);
+                    const category = getCategory(score);
+                    csv += '"' + task.name + '","' + task.urgent + '","' + task.importance + '","' + task.duration + '","' + task.impact + '","' + task.complexity + '","' + score + '","' + category + '","' + task.status + '","' + task.tags.join(', ') + '"\n';
+                }
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'task_scheduler_' + new Date().toISOString().split('T')[0] + '.csv');
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                alert('Το αρχείο CSV εξήχθη επιτυχώς!');
+                
+            } catch (error) {
+                alert('Σφάλμα κατά την εξαγωγή!');
+            }
+        }
+
+        function init() {
+            loadData();
+            renderTasks();
+            updateStats();
+            
+            document.getElementById('taskForm').addEventListener('submit', addTask);
+            document.getElementById('searchBox').addEventListener('input', renderTasks);
+            document.getElementById('categoryFilter').addEventListener('change', renderTasks);
+            document.getElementById('statusFilter').addEventListener('change', renderTasks);
+            
+            setInterval(saveData, 30000);
+            
+            console.log('✅ Task Scheduler Pro loaded successfully!');
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
